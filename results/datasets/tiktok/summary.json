@@ -1,0 +1,44 @@
+{
+  "dataset": "tiktok",
+  "meta": {
+    "name": "tiktok",
+    "source": "MMGCN public toy dataset (TikTok sample)",
+    "notes": "Official MMGCN TikTok toy sample (iLearn-Lab/MM19-MMGCN): 100 users, 1.651 items. Visual/Acoustic are the provided 128-d features; text is SVD-128 of the provided 12.950-d token BoW (no raw text in the toy). Full TikTok (36.656 users / 76.085 items) is copyright-restricted and not publicly downloadable. Cold-start: 10% items held out from train+val.",
+    "num_users": 82,
+    "num_items": 1481,
+    "num_train": 1703,
+    "num_val": 77,
+    "num_test": 82,
+    "modalities": {
+      "video": 128,
+      "audio": 128,
+      "text": 128
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 104,
+    "cold_info": {
+      "train": 190,
+      "val": 5,
+      "cold_items": 165
+    },
+    "cold_frac": 0.1,
+    "toy_sample": true
+  },
+  "runs": {
+    "mmgcf": {
+      "hr@10": 0.036585365853658534,
+      "ndcg@10": 0.023560484746773643,
+      "hr@5": 0.024390243902439025,
+      "ndcg@5": 0.019889387238676313,
+      "hr@20": 0.06097560975609756,
+      "ndcg@20": 0.030363971226069493,
+      "cold_hr@10": 0.0,
+      "cold_ndcg@10": 0.0,
+      "cold_n_users": 58,
+      "n_eval_users": 82,
+      "cold_items_degree0": 104
+    }
+  }
+}

@@ -37,27 +37,30 @@ from model.contrastive import info_nce_loss
 
 
 HOST_MODALITY_ORDER = ["text", "image", "audio", "video"]
-FEATURE_DIM = 512
+FEATURE_DIM = 512  # giữ làm mặc định tương thích ngược; dim thực tế lấy từ file
 
 
-def load_modality_features(cfg: Config, num_items: int):
+def load_modality_features(cfg: Config, num_items: int, features_dir=None):
     """
     Nạp feature các modality theo cfg.modalities.
 
-    Trả về dict {name: (n_items, 512) float32 L2-norm} chỉ chứa modality CÓ file.
+    Args:
+        features_dir: thư mục chứa <modality>_features.npy. None -> thư mục
+            Bangkok mặc định (configs.config.FEATURES_DIR).
+
+    Trả về dict {name: (n_items, dim_m) float32} chỉ chứa modality CÓ file.
+    Mỗi modality được phép có số chiều KHÁC nhau (TikTok 128-d, CLIP 512-d...);
+    MMGCF tự tạo projection Linear(dim_m -> embedding_dim) tương ứng.
     "review" được nạp riêng khi cfg.use_demand.
     """
-    from configs.config import (
-        TEXT_FEATURES_PATH, IMAGE_FEATURES_PATH,
-        AUDIO_FEATURES_PATH, VIDEO_FEATURES_PATH,
-        REVIEW_PROFILE_PATH,
-    )
+    from configs.config import FEATURES_DIR
 
+    base = Path(features_dir) if features_dir is not None else FEATURES_DIR
     paths = {
-        "text": TEXT_FEATURES_PATH,
-        "image": IMAGE_FEATURES_PATH,
-        "audio": AUDIO_FEATURES_PATH,
-        "video": VIDEO_FEATURES_PATH,
+        "text": base / "text_features.npy",
+        "image": base / "image_features.npy",
+        "audio": base / "audio_features.npy",
+        "video": base / "video_features.npy",
     }
 
     feats = {}
@@ -67,9 +70,9 @@ def load_modality_features(cfg: Config, num_items: int):
             print(f"[MMGCF] Bỏ qua modality '{name}' (không có file: {path}).")
             continue
         arr = np.load(path)
-        if arr.ndim != 2 or arr.shape != (num_items, FEATURE_DIM):
+        if arr.ndim != 2 or arr.shape[0] != num_items or arr.shape[1] < 1:
             raise ValueError(
-                f"{name} features shape {arr.shape} != ({num_items}, {FEATURE_DIM})."
+                f"{name} features shape {arr.shape} != ({num_items}, dim>0)."
             )
         if not np.isfinite(arr).all():
             raise ValueError(f"{name} features chứa NaN/Inf.")
@@ -77,11 +80,12 @@ def load_modality_features(cfg: Config, num_items: int):
         print(f"[MMGCF] Nạp modality '{name}': {tuple(arr.shape)}")
 
     if cfg.use_demand:
-        if REVIEW_PROFILE_PATH.exists():
-            profile = np.load(REVIEW_PROFILE_PATH)
-            if profile.shape != (num_items, FEATURE_DIM):
+        profile_path = base / "review_profile.npy"
+        if profile_path.exists():
+            profile = np.load(profile_path)
+            if profile.ndim != 2 or profile.shape[0] != num_items:
                 raise ValueError(
-                    f"review_profile shape {profile.shape} != ({num_items}, {FEATURE_DIM})."
+                    f"review_profile shape {profile.shape} != ({num_items}, dim)."
                 )
             if not np.isfinite(profile).all():
                 raise ValueError("review_profile chứa NaN/Inf.")
@@ -101,7 +105,7 @@ class MMGCF(nn.Module):
         cfg: Config.
         num_users, num_items: kích thước đồ thị.
         norm_adj: sparse COO (num_users+num_items, num_users+num_items) đã chuẩn hoá.
-        modality_feats: dict {name: Tensor (n_items, 512)}; "review" tách riêng.
+        modality_feats: dict {name: Tensor (n_items, dim_m)}; "review" tách riêng.
     """
 
     def __init__(self, cfg: Config, num_users, num_items, norm_adj, modality_feats,
@@ -163,12 +167,13 @@ class MMGCF(nn.Module):
         self.use_demand = cfg.use_demand and "review" in modality_feats and bool(self.host_names)
 
         if self.multimodal:
-            # Projection 512 -> d cho từng modality
+            # Projection dim_m -> d riêng cho từng modality (dim_m có thể khác nhau:
+            # Bangkok CLIP/CLAP/X-CLIP 512-d, TikTok MMGCN 128-d...).
             # (chế độ faithful: Linear không bias + xavier, đúng bản gốc)
             proj_bias = not self.is_original_faithful
             self.host_proj = nn.ModuleList(
-                [nn.Linear(FEATURE_DIM, cfg.embedding_dim, bias=proj_bias)
-                 for _ in self.host_names]
+                [nn.Linear(host_feats[name].shape[1], cfg.embedding_dim, bias=proj_bias)
+                 for name in self.host_names]
             )
             if self.is_original_faithful:
                 for proj in self.host_proj:
@@ -204,7 +209,9 @@ class MMGCF(nn.Module):
 
             if self.use_demand:
                 self.register_buffer("review_profile", modality_feats["review"])
-                self.review_proj = nn.Linear(FEATURE_DIM, cfg.embedding_dim)
+                self.review_proj = nn.Linear(
+                    modality_feats["review"].shape[1], cfg.embedding_dim
+                )
                 self.demand_gate = DemandGate(cfg.embedding_dim, cfg.beta_demand)
         else:
             self.host_names = []

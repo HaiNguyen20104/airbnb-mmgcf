@@ -1,0 +1,135 @@
+{
+  "name": "amazon_video_games_mmgcf",
+  "dataset": "amazon_video_games",
+  "run": "mmgcf",
+  "config": {
+    "seed": 42,
+    "device": "auto",
+    "run_name": "amazon_video_games_mmgcf",
+    "embedding_dim": 64,
+    "n_layers": 2,
+    "multimodal": true,
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "freeze_mm": false,
+    "fusion_modalities": "attention",
+    "weighting": "alpha",
+    "id_weight": 0.25,
+    "use_demand": false,
+    "beta_demand": 0.5,
+    "lambda_contrast": 0.01,
+    "temperature": 0.2,
+    "cold_aug": false,
+    "cold_deg_threshold": 2,
+    "cold_k": 5,
+    "cold_cos_threshold": 0.5,
+    "cold_content_channel": false,
+    "cold_gamma": 0.5,
+    "cold_channel_fusion": "add",
+    "cold_content_fallback": false,
+    "cold_cos_eval": false,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "batch_size": 2048,
+    "lambda_reg": 0.0001,
+    "eval_every": 10,
+    "patience_evals": 3,
+    "top_k": [
+      5,
+      10,
+      20
+    ],
+    "review_decay": 0.9,
+    "review_cap": 30,
+    "review_chunk": 100000,
+    "limit_reviews": 0,
+    "audio_k_nearest": 3,
+    "freesound_token": "",
+    "results_subdir": ""
+  },
+  "dataset_meta": {
+    "name": "amazon_video_games",
+    "source": "Amazon Video Games 5-core (UCSD McAuley Lab)",
+    "notes": "Amazon Video Games 5-core (2014, McAuley/UCSD): implicit interactions (all reviews), 5-core filtered, text = title/brand/category/description encoded by CLIP ViT-B/32, image = imUrl cover encoded by CLIP ViT-B/32. No audio/video modalities. 5% cold items removed from train+val.",
+    "num_users": 23971,
+    "num_items": 10352,
+    "num_train": 170564,
+    "num_val": 22490,
+    "num_test": 23971,
+    "modalities": {
+      "text": 512,
+      "image": 512
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 366,
+    "cold_info": {
+      "train": 10460,
+      "val": 1481,
+      "cold_items": 527
+    },
+    "cold_frac": 0.05,
+    "image_missing": 0
+  },
+  "best_epoch": 50,
+  "val": {
+    "hr@10": 0.07972432192085371,
+    "ndcg@10": 0.03942876334203729
+  },
+  "test": {
+    "5": {
+      "hr": 0.030286596303867173,
+      "ndcg": 0.018736362734349487,
+      "n_users": 23971
+    },
+    "10": {
+      "hr": 0.05118685077802344,
+      "ndcg": 0.025408189559979404,
+      "n_users": 23971
+    },
+    "20": {
+      "hr": 0.08426849109340454,
+      "ndcg": 0.03374120867642363,
+      "n_users": 23971
+    }
+  },
+  "stratified_test": {
+    "cold(0)": {
+      "n_items": 1676,
+      "hr@10": 0.0005966587112171838,
+      "ndcg@10": 0.00017961217963602394
+    },
+    "low(1-2)": {
+      "n_items": 794,
+      "hr@10": 0.0012594458438287153,
+      "ndcg@10": 0.0003791310009546578
+    },
+    "mid(3-10)": {
+      "n_items": 5469,
+      "hr@10": 0.007131102578167855,
+      "ndcg@10": 0.002941486658528447
+    },
+    "head(>10)": {
+      "n_items": 16032,
+      "hr@10": 0.07397704590818363,
+      "ndcg@10": 0.036949269473552704
+    }
+  },
+  "summary": {
+    "hr@10": 0.05118685077802344,
+    "ndcg@10": 0.025408189559979404,
+    "hr@5": 0.030286596303867173,
+    "ndcg@5": 0.018736362734349487,
+    "hr@20": 0.08426849109340454,
+    "ndcg@20": 0.03374120867642363,
+    "cold_hr@10": 0.0005966587112171838,
+    "cold_ndcg@10": 0.00017961217963602394,
+    "cold_n_users": 1676,
+    "n_eval_users": 23971,
+    "cold_items_degree0": 366
+  },
+  "wall_time_s": 112.7
+}

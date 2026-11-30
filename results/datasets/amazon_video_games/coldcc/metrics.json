@@ -1,0 +1,137 @@
+{
+  "name": "amazon_video_games_coldcc",
+  "dataset": "amazon_video_games",
+  "run": "coldcc",
+  "config": {
+    "seed": 42,
+    "device": "auto",
+    "run_name": "amazon_video_games_coldcc",
+    "embedding_dim": 64,
+    "n_layers": 2,
+    "multimodal": true,
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "freeze_mm": false,
+    "fusion_modalities": "attention",
+    "weighting": "alpha",
+    "id_weight": 0.25,
+    "use_demand": false,
+    "beta_demand": 0.5,
+    "lambda_contrast": 0.01,
+    "temperature": 0.2,
+    "cold_aug": false,
+    "cold_deg_threshold": 2,
+    "cold_k": 5,
+    "cold_cos_threshold": 0.5,
+    "cold_content_channel": true,
+    "cold_gamma": 0.5,
+    "cold_channel_fusion": "add",
+    "cold_content_fallback": true,
+    "cold_cos_eval": true,
+    "epochs": 0,
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "lambda_reg": 0.0001,
+    "eval_every": 1,
+    "patience_evals": 1,
+    "top_k": [
+      5,
+      10,
+      20
+    ],
+    "review_decay": 0.9,
+    "review_cap": 30,
+    "review_chunk": 100000,
+    "limit_reviews": 0,
+    "audio_k_nearest": 3,
+    "freesound_token": "",
+    "results_subdir": ""
+  },
+  "dataset_meta": {
+    "name": "amazon_video_games",
+    "source": "Amazon Video Games 5-core (UCSD McAuley Lab)",
+    "notes": "Amazon Video Games 5-core (2014, McAuley/UCSD): implicit interactions (all reviews), 5-core filtered, text = title/brand/category/description encoded by CLIP ViT-B/32, image = imUrl cover encoded by CLIP ViT-B/32. No audio/video modalities. 5% cold items removed from train+val.",
+    "num_users": 23971,
+    "num_items": 10352,
+    "num_train": 170564,
+    "num_val": 22490,
+    "num_test": 23971,
+    "modalities": {
+      "text": 512,
+      "image": 512
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 366,
+    "cold_info": {
+      "train": 10460,
+      "val": 1481,
+      "cold_items": 527
+    },
+    "cold_frac": 0.05,
+    "image_missing": 0
+  },
+  "best_epoch": 50,
+  "val": {
+    "hr@10": 0.07972432192085371,
+    "ndcg@10": 0.03942876334203729
+  },
+  "test": {
+    "5": {
+      "hr": 0.022568937466104878,
+      "ndcg": 0.013860153844351363,
+      "n_users": 23971
+    },
+    "10": {
+      "hr": 0.0394643527595845,
+      "ndcg": 0.01924838020574092,
+      "n_users": 23971
+    },
+    "20": {
+      "hr": 0.06770681239831464,
+      "ndcg": 0.02631258173617585,
+      "n_users": 23971
+    }
+  },
+  "stratified_test": {
+    "cold(0)": {
+      "n_items": 1676,
+      "hr@10": 0.11217183770883055,
+      "ndcg@10": 0.05779247358441353
+    },
+    "low(1-2)": {
+      "n_items": 794,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "mid(3-10)": {
+      "n_items": 5469,
+      "hr@10": 0.002011336624611446,
+      "ndcg@10": 0.0007389755337499082
+    },
+    "head(>10)": {
+      "n_items": 16032,
+      "hr@10": 0.04659431137724551,
+      "ndcg@10": 0.022486357018351555
+    }
+  },
+  "summary": {
+    "hr@10": 0.0394643527595845,
+    "ndcg@10": 0.01924838020574092,
+    "hr@5": 0.022568937466104878,
+    "ndcg@5": 0.013860153844351363,
+    "hr@20": 0.06770681239831464,
+    "ndcg@20": 0.02631258173617585,
+    "cold_hr@10": 0.11217183770883055,
+    "cold_ndcg@10": 0.05779247358441353,
+    "cold_n_users": 1676,
+    "n_eval_users": 23971,
+    "cold_items_degree0": 366
+  },
+  "wall_time_s": 0.8,
+  "initialized_from": "mmgcf/best_model.pt",
+  "note": "Kênh cold-start thuần inference-time: dùng lại checkpoint mmgcf, không train lại. item lạnh = degree 0 trong train; score = cos(u,i) [chuẩn hoá] + gamma*cos(profile_u, content_i) trên cột item lạnh, gamma=0.5, cos_eval=True."
+}

@@ -1,0 +1,119 @@
+
+=== tiktok_mmgcf ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video', 'audio', 'text') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf: edges=1,703 | device=cuda | epochs=2 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch    1] loss=0.7596 | val HR@10=0.0 | val NDCG@10=0.0 | 0.7s
+  [epoch    2] loss=0.7577 | val HR@10=0.0 | val NDCG@10=0.0 | 0.0s
+[TRAIN] tiktok_mmgcf: best epoch=1 (val NDCG@10=0.0000)
+[RESULT] tiktok_mmgcf: HR@10=0.0000 NDCG@10=0.0000 | cold HR@10=0.0 (n=58) | 2s
+
+=== tiktok_mmgcf ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video', 'audio', 'text') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6743 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.1s
+  [epoch   20] loss=0.3754 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   30] loss=0.2642 | val HR@10=0.039 | val NDCG@10=0.0149 | 0.2s
+  [epoch   40] loss=0.1950 | val HR@10=0.0519 | val NDCG@10=0.0253 | 0.2s
+  [epoch   50] loss=0.1525 | val HR@10=0.0519 | val NDCG@10=0.0294 | 0.2s
+  [epoch   60] loss=0.1199 | val HR@10=0.0649 | val NDCG@10=0.0347 | 0.2s
+  [epoch   70] loss=0.1000 | val HR@10=0.0649 | val NDCG@10=0.0379 | 0.2s
+  [epoch   80] loss=0.0850 | val HR@10=0.0649 | val NDCG@10=0.0351 | 0.2s
+  [epoch   90] loss=0.0790 | val HR@10=0.0779 | val NDCG@10=0.0388 | 0.2s
+  [epoch  100] loss=0.0714 | val HR@10=0.0779 | val NDCG@10=0.0393 | 0.2s
+  [epoch  110] loss=0.0687 | val HR@10=0.0649 | val NDCG@10=0.0327 | 0.2s
+  [epoch  120] loss=0.0646 | val HR@10=0.0649 | val NDCG@10=0.0344 | 0.2s
+[TRAIN] tiktok_mmgcf: best epoch=100 (val NDCG@10=0.0393)
+[RESULT] tiktok_mmgcf: HR@10=0.0000 NDCG@10=0.0000 | cold HR@10=0.0 (n=58) | 27s
+
+=== tiktok_mmgcf_video ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_video: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6600 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   20] loss=0.3739 | val HR@10=0.026 | val NDCG@10=0.009 | 0.2s
+  [epoch   30] loss=0.2193 | val HR@10=0.026 | val NDCG@10=0.0173 | 0.2s
+  [epoch   40] loss=0.1400 | val HR@10=0.026 | val NDCG@10=0.0111 | 0.2s
+  [epoch   50] loss=0.1080 | val HR@10=0.026 | val NDCG@10=0.0095 | 0.2s
+  [epoch   60] loss=0.0874 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.2s
+  [epoch   70] loss=0.0760 | val HR@10=0.026 | val NDCG@10=0.0102 | 0.2s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_mmgcf_video: best epoch=30 (val NDCG@10=0.0173)
+[RESULT] tiktok_mmgcf_video: HR@10=0.0000 NDCG@10=0.0000 | cold HR@10=0.0 (n=58) | 17s
+
+=== tiktok_mmgcf_audio ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('audio',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_audio: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6819 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   20] loss=0.4437 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   30] loss=0.2821 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   40] loss=0.1945 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   50] loss=0.1463 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.2s
+  [epoch   60] loss=0.1113 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   70] loss=0.0961 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   80] loss=0.0851 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   90] loss=0.0789 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch  100] loss=0.0745 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch  110] loss=0.0704 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch  120] loss=0.0673 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+[TRAIN] tiktok_mmgcf_audio: best epoch=90 (val NDCG@10=0.0082)
+[RESULT] tiktok_mmgcf_audio: HR@10=0.0366 NDCG@10=0.0282 | cold HR@10=0.0 (n=58) | 27s
+
+=== tiktok_mmgcf_text ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('text',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_text: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6755 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   20] loss=0.4469 | val HR@10=0.013 | val NDCG@10=0.0043 | 0.2s
+  [epoch   30] loss=0.2543 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   40] loss=0.1639 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   50] loss=0.1206 | val HR@10=0.039 | val NDCG@10=0.0146 | 0.2s
+  [epoch   60] loss=0.0944 | val HR@10=0.0519 | val NDCG@10=0.0188 | 0.2s
+  [epoch   70] loss=0.0801 | val HR@10=0.0519 | val NDCG@10=0.0187 | 0.2s
+  [epoch   80] loss=0.0729 | val HR@10=0.039 | val NDCG@10=0.015 | 0.2s
+  [epoch   90] loss=0.0678 | val HR@10=0.039 | val NDCG@10=0.015 | 0.2s
+  [epoch  100] loss=0.0642 | val HR@10=0.039 | val NDCG@10=0.0149 | 0.2s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_mmgcf_text: best epoch=60 (val NDCG@10=0.0188)
+[RESULT] tiktok_mmgcf_text: HR@10=0.0122 NDCG@10=0.0061 | cold HR@10=0.0 (n=58) | 23s
+
+=== tiktok_mmgcf_va ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video', 'audio') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_va: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6625 | val HR@10=0.013 | val NDCG@10=0.0039 | 0.2s
+  [epoch   20] loss=0.3703 | val HR@10=0.013 | val NDCG@10=0.0039 | 0.2s
+  [epoch   30] loss=0.2565 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.2s
+  [epoch   40] loss=0.1788 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.2s
+  [epoch   50] loss=0.1463 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch   60] loss=0.1137 | val HR@10=0.026 | val NDCG@10=0.0121 | 0.2s
+  [epoch   70] loss=0.1035 | val HR@10=0.026 | val NDCG@10=0.0164 | 0.2s
+  [epoch   80] loss=0.0905 | val HR@10=0.026 | val NDCG@10=0.0212 | 0.2s
+  [epoch   90] loss=0.0874 | val HR@10=0.026 | val NDCG@10=0.0212 | 0.2s
+  [epoch  100] loss=0.0819 | val HR@10=0.026 | val NDCG@10=0.0212 | 0.2s
+  [epoch  110] loss=0.0747 | val HR@10=0.026 | val NDCG@10=0.0212 | 0.2s
+  [epoch  120] loss=0.0736 | val HR@10=0.026 | val NDCG@10=0.0212 | 0.2s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_mmgcf_va: best epoch=80 (val NDCG@10=0.0212)
+[RESULT] tiktok_mmgcf_va: HR@10=0.0366 NDCG@10=0.0236 | cold HR@10=0.0 (n=58) | 28s
+
+=== tiktok_mmgcf ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video', 'audio', 'text') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6743 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.1s
+  [epoch   20] loss=0.3754 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   30] loss=0.2642 | val HR@10=0.039 | val NDCG@10=0.0149 | 0.1s
+  [epoch   40] loss=0.1950 | val HR@10=0.0519 | val NDCG@10=0.0253 | 0.2s
+  [epoch   50] loss=0.1525 | val HR@10=0.0519 | val NDCG@10=0.0294 | 0.1s
+  [epoch   60] loss=0.1199 | val HR@10=0.0649 | val NDCG@10=0.0347 | 0.1s
+  [epoch   70] loss=0.1000 | val HR@10=0.0649 | val NDCG@10=0.0379 | 0.1s
+  [epoch   80] loss=0.0850 | val HR@10=0.0649 | val NDCG@10=0.0351 | 0.1s
+  [epoch   90] loss=0.0790 | val HR@10=0.0779 | val NDCG@10=0.0388 | 0.1s
+  [epoch  100] loss=0.0714 | val HR@10=0.0779 | val NDCG@10=0.0393 | 0.1s
+  [epoch  110] loss=0.0687 | val HR@10=0.0649 | val NDCG@10=0.0327 | 0.1s
+  [epoch  120] loss=0.0646 | val HR@10=0.0649 | val NDCG@10=0.0344 | 0.1s
+[TRAIN] tiktok_mmgcf: best epoch=100 (val NDCG@10=0.0393)
+[RESULT] tiktok_mmgcf: HR@10=0.0000 NDCG@10=0.0000 | cold HR@10=0.0 (n=58) | 16s

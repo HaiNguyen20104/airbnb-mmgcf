@@ -53,6 +53,15 @@ src/configs/freesound_token.txt
 # Data artifacts
 # ------------------------------------------------------------------
 
+# Dataset mở rộng (MicroLens / TikTok / Amazon): raw + processed đều nặng,
+# tái tạo bằng src/datasets/prepare_*.py (xem REPORT_MULTIDATASET.md).
+data/raw/microlens/
+data/raw/tiktok/
+data/raw/amazon/
+data/processed/microlens/
+data/processed/tiktok/
+data/processed/amazon_video_games/
+
 # Ảnh listings đã tải (nặng, chạy lại bằng src/features/download_images.py)
 data/processed/bangkok/features/images/
 

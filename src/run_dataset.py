@@ -1,0 +1,260 @@
+# -*- coding: utf-8 -*-
+"""Runner đa dataset cho MMGCF (7 bước pipeline trên layout data/processed/<name>).
+
+Không thay thuật toán: dùng đúng MMGCF + train_model + evaluate_ranking của
+pipeline Bangkok, chỉ thay nguồn dữ liệu và cho phép feature dim khác nhau.
+
+Ví dụ:
+    python src/run_dataset.py --dataset microlens --runs mmgcf,lightgcn \
+        --epochs 50 --eval-every 10 --patience 3 --batch-size 2048
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+import torch
+
+SRC_DIR = Path(__file__).resolve().parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from configs.config import Config, config_to_dict, resolve_device, save_json  # noqa: E402
+from evaluation.evaluator import evaluate_ranking, stratified_metrics  # noqa: E402
+from model.mmgcf import MMGCF, load_modality_features  # noqa: E402
+from train.train import set_seed, train_model  # noqa: E402
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+DATA_ROOT = BASE_DIR / "data" / "processed"
+RESULT_ROOT = BASE_DIR / "results" / "datasets"
+
+
+def edges_to_csr(df, num_users, num_items):
+    u = df["user_idx"].to_numpy(np.int64)
+    i = df["item_idx"].to_numpy(np.int64)
+    csr = sp.csr_matrix((np.ones(len(u), np.float32), (u, i)),
+                        shape=(num_users, num_items), dtype=np.float32)
+    csr.data[:] = 1.0
+    csr.eliminate_zeros()
+    return csr
+
+
+def load_dataset(name):
+    root = DATA_ROOT / name
+    meta_path = root / "dataset_meta.json"
+    if not meta_path.exists():
+        raise FileNotFoundError(f"Chưa có {meta_path} — chạy src/datasets/prepare_*.py trước.")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    graph = root / "graph"
+    train = pd.read_parquet(graph / "train_interactions.parquet")
+    val = pd.read_parquet(graph / "val_interactions.parquet")
+    test = pd.read_parquet(graph / "test_interactions.parquet")
+    norm_adj = torch.load(graph / "norm_adj.pt", weights_only=False)
+    if norm_adj.dtype != torch.float32:
+        norm_adj = norm_adj.to(torch.float32)
+
+    num_users = int(meta["num_users"])
+    num_items = int(meta["num_items"])
+    train_csr = edges_to_csr(train, num_users, num_items)
+    val_csr = edges_to_csr(val, num_users, num_items)
+    excl_test = (train_csr + val_csr).tocsr()
+    return {
+        "root": root, "meta": meta, "num_users": num_users, "num_items": num_items,
+        "train": train, "val": val, "test": test, "norm_adj": norm_adj,
+        "excl_val": train_csr, "excl_test": excl_test,
+        "item_degrees": np.asarray(train_csr.sum(axis=0)).ravel().astype(np.int64),
+    }
+
+
+def make_config(dataset, run_name, args):
+    meta = dataset["meta"]
+    cfg = Config()
+    cfg.seed = args.seed
+    cfg.epochs = args.epochs
+    cfg.eval_every = args.eval_every
+    cfg.patience_evals = args.patience
+    cfg.batch_size = args.batch_size
+    cfg.learning_rate = args.learning_rate
+    cfg.top_k = (5, 10, 20)
+    cfg.modalities = tuple(meta["modalities"].keys())
+    cfg.fusion_modalities = "attention"
+    cfg.use_demand = bool(meta.get("has_review_profile")) and not args.no_demand
+    cfg.lambda_contrast = args.lambda_contrast
+    cfg.temperature = 0.2
+    cfg.cold_content_channel = False
+
+    if run_name == "lightgcn":
+        cfg.multimodal = False
+        cfg.lambda_contrast = 0.0
+        cfg.use_demand = False
+        cfg.fusion_modalities = "mean"
+    elif run_name == "mmgcf_nocl":
+        cfg.lambda_contrast = 0.0
+    elif run_name == "coldcc":
+        cfg.cold_content_channel = True
+        cfg.cold_gamma = args.cold_gamma
+        cfg.cold_channel_fusion = "add"
+        # Giống Bangkok: item lạnh dùng content thuần (rescale) rồi cộng
+        # gamma*cos(profile_u, content_i) lúc chấm điểm.
+        cfg.cold_content_fallback = True
+    elif run_name == "mmgcf_orig":
+        # Tái tạo faithful: mean fusion + alpha id weight + content thuần cho cold.
+        cfg.fusion_modalities = "mean"
+        cfg.weighting = "original"
+        cfg.freeze_mm = False
+        cfg.use_demand = False
+        cfg.lambda_contrast = 0.0
+    elif run_name != "mmgcf":
+        raise ValueError(f"run không hỗ trợ: {run_name}")
+
+    if args.modalities:
+        cfg.modalities = tuple(m.strip() for m in args.modalities.split(",") if m.strip())
+    return cfg
+
+
+def run_one(dataset, run_name, args, run_dir):
+    root = dataset["root"]
+    cfg = make_config(dataset, run_name, args)
+    cfg.run_name = f"{args.dataset}_{run_name}{args.tag}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    metrics_path = run_dir / "metrics.json"
+    log_path = run_dir / "train.log"
+
+    if metrics_path.exists() and not args.force:
+        print(f"[SKIP] {metrics_path} đã có (--force để chạy lại)")
+        return json.loads(metrics_path.read_text(encoding="utf-8"))
+
+    def log(msg):
+        print(msg, flush=True)
+        with open(log_path, "a", encoding="utf-8") as f:
+            f.write(str(msg) + "\n")
+
+    log(f"\n=== {cfg.run_name} ===")
+    log(f"dataset={args.dataset} users={dataset['num_users']:,} items={dataset['num_items']:,} "
+        f"train={len(dataset['train']):,} val={len(dataset['val']):,} test={len(dataset['test']):,}")
+    log(f"modalities={cfg.modalities} fusion={cfg.fusion_modalities} "
+        f"lambda_c={cfg.lambda_contrast} coldcc={cfg.cold_content_channel}")
+
+    feats = {}
+    if cfg.multimodal:
+        feats = load_modality_features(cfg, dataset["num_items"],
+                                       features_dir=root / "features")
+        if not feats:
+            log("[WARN] không nạp được modality nào -> LightGCN thuần")
+            cfg.multimodal = False
+
+    set_seed(cfg.seed)
+    t0 = time.time()
+    model = MMGCF(cfg, dataset["num_users"], dataset["num_items"], dataset["norm_adj"],
+                  feats, item_degrees=dataset["item_degrees"],
+                  train_edges=dataset["train"][["user_idx", "item_idx"]].to_numpy())
+    result = train_model(
+        cfg, model,
+        dataset["train"][["user_idx", "item_idx"]].to_numpy(),
+        {"val_df": dataset["val"], "excl_csr": dataset["excl_val"]},
+        log_fn=log,
+    )
+
+    device = resolve_device("auto")
+    model.load_state_dict(result["best_state"])
+    model.eval()
+    with torch.no_grad():
+        user_emb, final_item, _, content_view = model.get_embedding()
+    extras = (model.cold_channel_extras(content_view)
+              if getattr(model, "use_cold_channel", False) else None)
+    test_metrics, detail = evaluate_ranking(
+        user_emb, final_item, dataset["excl_test"], dataset["test"],
+        tuple(cfg.top_k), device, return_detail=True, extras=extras,
+    )
+    strat = stratified_metrics(detail, dataset["item_degrees"], ks=(10,))
+
+    def _m(k, name):
+        v = test_metrics.get(k, {}).get(name)
+        return None if v is None else float(v)
+
+    cold = strat.get("cold(0)", {})
+    summary = {
+        "hr@10": _m(10, "hr"),
+        "ndcg@10": _m(10, "ndcg"),
+        "hr@5": _m(5, "hr"),
+        "ndcg@5": _m(5, "ndcg"),
+        "hr@20": _m(20, "hr"),
+        "ndcg@20": _m(20, "ndcg"),
+        "cold_hr@10": cold.get("hr@10"),
+        "cold_ndcg@10": cold.get("ndcg@10"),
+        "cold_n_users": cold.get("n_items"),
+        "n_eval_users": test_metrics.get(10, {}).get("n_users"),
+        "cold_items_degree0": int((dataset["item_degrees"] == 0).sum()),
+    }
+    wall = time.time() - t0
+    payload = {
+        "name": cfg.run_name,
+        "dataset": args.dataset,
+        "run": run_name,
+        "config": config_to_dict(cfg),
+        "dataset_meta": dataset["meta"],
+        "best_epoch": result["best_epoch"],
+        "val": result["val_metrics"],
+        "test": test_metrics,
+        "stratified_test": strat,
+        "summary": summary,
+        "wall_time_s": round(wall, 1),
+    }
+    save_json(metrics_path, payload)
+    pd.DataFrame(result["history"]).to_csv(run_dir / "history.csv", index=False)
+    torch.save(result["best_state"], run_dir / "best_model.pt")
+
+    log(f"[RESULT] {cfg.run_name}: HR@10={summary['hr@10']:.4f} "
+        f"NDCG@10={summary['ndcg@10']:.4f} | cold HR@10="
+        f"{summary['cold_hr@10']} (n={summary['cold_n_users']}) | {wall:.0f}s")
+    return payload
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", required=True,
+                    choices=["microlens", "tiktok", "amazon_video_games"])
+    ap.add_argument("--runs", default="mmgcf,lightgcn,coldcc")
+    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--eval-every", type=int, default=5)
+    ap.add_argument("--patience", type=int, default=3)
+    ap.add_argument("--batch-size", type=int, default=1024)
+    ap.add_argument("--learning-rate", type=float, default=1e-3)
+    ap.add_argument("--lambda-contrast", type=float, default=0.01)
+    ap.add_argument("--cold-gamma", type=float, default=0.5)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--modalities", default="", help="ghi đè, vd: text,image")
+    ap.add_argument("--tag", default="", help="hậu tố tên run, vd: _textimage")
+    ap.add_argument("--no-demand", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+
+    dataset = load_dataset(args.dataset)
+    print(f"[DATA] {args.dataset}: users={dataset['num_users']:,} "
+          f"items={dataset['num_items']:,} modalities={dataset['meta']['modalities']} "
+          f"cold(deg0)={int((dataset['item_degrees'] == 0).sum()):,}")
+
+    results = []
+    for run_name in [r.strip() for r in args.runs.split(",") if r.strip()]:
+        # Tag phải nằm trong TÊN THƯ MỤC, nếu không các ablation sẽ ghi đè
+        # lên run gốc (đã từng xảy ra với TikTok).
+        run_dir = RESULT_ROOT / args.dataset / f"{run_name}{args.tag}"
+        results.append(run_one(dataset, run_name, args, run_dir))
+
+    out = RESULT_ROOT / args.dataset / "summary.json"
+    save_json(out, {
+        "dataset": args.dataset,
+        "meta": dataset["meta"],
+        "runs": {r["run"]: r["summary"] for r in results if r},
+    })
+    print(f"[DONE] {out}")
+
+
+if __name__ == "__main__":
+    main()

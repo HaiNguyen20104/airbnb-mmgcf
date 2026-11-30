@@ -1,0 +1,19 @@
+
+=== tiktok_mmgcf_audio ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('audio',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_audio: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6819 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   20] loss=0.4437 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   30] loss=0.2821 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   40] loss=0.1945 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   50] loss=0.1463 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.1s
+  [epoch   60] loss=0.1113 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.1s
+  [epoch   70] loss=0.0961 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.1s
+  [epoch   80] loss=0.0851 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.1s
+  [epoch   90] loss=0.0789 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.1s
+  [epoch  100] loss=0.0745 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.1s
+  [epoch  110] loss=0.0704 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.1s
+  [epoch  120] loss=0.0673 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.1s
+[TRAIN] tiktok_mmgcf_audio: best epoch=90 (val NDCG@10=0.0082)
+[RESULT] tiktok_mmgcf_audio: HR@10=0.0366 NDCG@10=0.0282 | cold HR@10=0.0 (n=58) | 15s

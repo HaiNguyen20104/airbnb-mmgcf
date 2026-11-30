@@ -1,0 +1,12 @@
+
+=== amazon_video_games_mmgcf ===
+dataset=amazon_video_games users=23,971 items=10,352 train=170,564 val=22,490 test=23,971
+modalities=('text', 'image') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] amazon_video_games_mmgcf: edges=170,564 | device=cuda | epochs=50 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.2927 | val HR@10=0.0592 | val NDCG@10=0.0294 | 2.1s
+  [epoch   20] loss=0.1941 | val HR@10=0.0707 | val NDCG@10=0.0352 | 2.2s
+  [epoch   30] loss=0.1590 | val HR@10=0.0737 | val NDCG@10=0.0364 | 2.1s
+  [epoch   40] loss=0.1398 | val HR@10=0.0766 | val NDCG@10=0.0378 | 2.2s
+  [epoch   50] loss=0.1254 | val HR@10=0.0797 | val NDCG@10=0.0394 | 2.2s
+[TRAIN] amazon_video_games_mmgcf: best epoch=50 (val NDCG@10=0.0394)
+[RESULT] amazon_video_games_mmgcf: HR@10=0.0512 NDCG@10=0.0254 | cold HR@10=0.0005966587112171838 (n=1676) | 113s

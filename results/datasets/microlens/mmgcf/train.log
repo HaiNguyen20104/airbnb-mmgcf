@@ -1,0 +1,32 @@
+
+=== microlens_mmgcf ===
+dataset=microlens users=98,126 items=17,005 train=484,553 val=93,480 test=98,126
+modalities=('text', 'image', 'video') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] microlens_mmgcf: edges=484,553 | device=cuda | epochs=1 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch    1] loss=0.7152 | val HR@10=0.014 | val NDCG@10=0.0066 | 31.4s
+[TRAIN] microlens_mmgcf: best epoch=1 (val NDCG@10=0.0066)
+[RESULT] microlens_mmgcf: HR@10=0.0081 NDCG@10=0.0038 | cold HR@10=0.0 (n=6321) | 36s
+
+=== microlens_mmgcf ===
+dataset=microlens users=98,126 items=17,005 train=484,553 val=93,480 test=98,126
+modalities=('text', 'image', 'video') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] microlens_mmgcf: edges=484,553 | device=cuda | epochs=25 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch    5] loss=0.3446 | val HR@10=0.0216 | val NDCG@10=0.0102 | 16.4s
+  [epoch   10] loss=0.2012 | val HR@10=0.0239 | val NDCG@10=0.0114 | 15.4s
+  [epoch   15] loss=0.1549 | val HR@10=0.0266 | val NDCG@10=0.0127 | 16.4s
+  [epoch   20] loss=0.1302 | val HR@10=0.0275 | val NDCG@10=0.0132 | 16.0s
+  [epoch   25] loss=0.1146 | val HR@10=0.0294 | val NDCG@10=0.0142 | 16.0s
+[TRAIN] microlens_mmgcf: best epoch=25 (val NDCG@10=0.0142)
+[RESULT] microlens_mmgcf: HR@10=0.0182 NDCG@10=0.0088 | cold HR@10=0.004271476032273375 (n=6321) | 463s
+
+=== microlens_mmgcf ===
+dataset=microlens users=98,126 items=17,005 train=484,553 val=93,480 test=98,126
+modalities=('text', 'image', 'video') fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] microlens_mmgcf: edges=484,553 | device=cuda | epochs=50 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.2015 | val HR@10=0.0239 | val NDCG@10=0.0114 | 15.8s
+  [epoch   20] loss=0.1304 | val HR@10=0.0276 | val NDCG@10=0.0132 | 21.6s
+  [epoch   30] loss=0.1033 | val HR@10=0.0313 | val NDCG@10=0.0151 | 16.0s
+  [epoch   40] loss=0.0881 | val HR@10=0.0332 | val NDCG@10=0.0161 | 15.9s
+  [epoch   50] loss=0.0786 | val HR@10=0.034 | val NDCG@10=0.0166 | 16.0s
+[TRAIN] microlens_mmgcf: best epoch=50 (val NDCG@10=0.0166)
+[RESULT] microlens_mmgcf: HR@10=0.0215 NDCG@10=0.0104 | cold HR@10=0.004746084480303749 (n=6321) | 881s

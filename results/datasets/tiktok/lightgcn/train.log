@@ -1,0 +1,15 @@
+
+=== tiktok_lightgcn ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video', 'audio', 'text') fusion=mean lambda_c=0.0 coldcc=False
+[TRAIN] tiktok_lightgcn: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=mean | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.0 | cold_aug=False
+  [epoch   10] loss=0.5200 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch   20] loss=0.2716 | val HR@10=0.013 | val NDCG@10=0.0082 | 0.2s
+  [epoch   30] loss=0.1507 | val HR@10=0.013 | val NDCG@10=0.013 | 0.2s
+  [epoch   40] loss=0.0890 | val HR@10=0.013 | val NDCG@10=0.013 | 0.1s
+  [epoch   50] loss=0.0580 | val HR@10=0.013 | val NDCG@10=0.013 | 0.1s
+  [epoch   60] loss=0.0398 | val HR@10=0.013 | val NDCG@10=0.013 | 0.1s
+  [epoch   70] loss=0.0297 | val HR@10=0.013 | val NDCG@10=0.013 | 0.1s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_lightgcn: best epoch=30 (val NDCG@10=0.0130)
+[RESULT] tiktok_lightgcn: HR@10=0.0122 NDCG@10=0.0053 | cold HR@10=0.0 (n=58) | 10s

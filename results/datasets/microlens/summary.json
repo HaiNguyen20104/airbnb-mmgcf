@@ -1,0 +1,44 @@
+{
+  "dataset": "microlens",
+  "meta": {
+    "name": "microlens",
+    "source": "MicroLens-100k (westlake-repl/MicroLens) — official extracted features",
+    "notes": "Official extracted features cover text (BGE-M3 1024-d), cover image (CLIP-RN50 1024-d) and video (VideoMAE 768-d). Audio features are NOT distributed in the official extracted-features archive; raw audio is embedded in the 100k videos (too large to download/encode here). Cold-start: a random 5% of items are removed from train+val (kept in test).",
+    "num_users": 98126,
+    "num_items": 17005,
+    "num_train": 484553,
+    "num_val": 93480,
+    "num_test": 98126,
+    "modalities": {
+      "text": 1024,
+      "image": 1024,
+      "video": 768
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 764,
+    "cold_info": {
+      "train": 24363,
+      "val": 4646,
+      "cold_items": 987
+    },
+    "id_offset": 1,
+    "cold_frac": 0.05
+  },
+  "runs": {
+    "mmgcf": {
+      "hr@10": 0.008132401198459123,
+      "ndcg@10": 0.003787717505670126,
+      "hr@5": 0.004239447241302,
+      "ndcg@5": 0.0025478885421993357,
+      "hr@20": 0.016183274565354747,
+      "ndcg@20": 0.0058099341951982734,
+      "cold_hr@10": 0.0,
+      "cold_ndcg@10": 0.0,
+      "cold_n_users": 6321,
+      "n_eval_users": 98126,
+      "cold_items_degree0": 764
+    }
+  }
+}

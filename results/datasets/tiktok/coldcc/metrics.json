@@ -1,0 +1,139 @@
+{
+  "name": "tiktok_coldcc",
+  "dataset": "tiktok",
+  "run": "coldcc",
+  "config": {
+    "seed": 42,
+    "device": "auto",
+    "run_name": "tiktok_coldcc",
+    "embedding_dim": 64,
+    "n_layers": 2,
+    "multimodal": true,
+    "modalities": [
+      "video",
+      "audio",
+      "text"
+    ],
+    "freeze_mm": false,
+    "fusion_modalities": "attention",
+    "weighting": "alpha",
+    "id_weight": 0.25,
+    "use_demand": false,
+    "beta_demand": 0.5,
+    "lambda_contrast": 0.01,
+    "temperature": 0.2,
+    "cold_aug": false,
+    "cold_deg_threshold": 2,
+    "cold_k": 5,
+    "cold_cos_threshold": 0.5,
+    "cold_content_channel": true,
+    "cold_gamma": 0.5,
+    "cold_channel_fusion": "add",
+    "cold_content_fallback": true,
+    "cold_cos_eval": true,
+    "epochs": 0,
+    "learning_rate": 0.001,
+    "batch_size": 1024,
+    "lambda_reg": 0.0001,
+    "eval_every": 1,
+    "patience_evals": 1,
+    "top_k": [
+      5,
+      10,
+      20
+    ],
+    "review_decay": 0.9,
+    "review_cap": 30,
+    "review_chunk": 100000,
+    "limit_reviews": 0,
+    "audio_k_nearest": 3,
+    "freesound_token": "",
+    "results_subdir": ""
+  },
+  "dataset_meta": {
+    "name": "tiktok",
+    "source": "MMGCN public toy dataset (TikTok sample)",
+    "notes": "Official MMGCN TikTok toy sample (iLearn-Lab/MM19-MMGCN): 100 users, 1.651 items. Visual/Acoustic are the provided 128-d features; text is SVD-128 of the provided 12.950-d token BoW (no raw text in the toy). Full TikTok (36.656 users / 76.085 items) is copyright-restricted and not publicly downloadable. Cold-start: 10% items held out from train+val.",
+    "num_users": 82,
+    "num_items": 1481,
+    "num_train": 1703,
+    "num_val": 77,
+    "num_test": 82,
+    "modalities": {
+      "video": 128,
+      "audio": 128,
+      "text": 128
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 104,
+    "cold_info": {
+      "train": 190,
+      "val": 5,
+      "cold_items": 165
+    },
+    "cold_frac": 0.1,
+    "toy_sample": true
+  },
+  "best_epoch": 100,
+  "val": {
+    "hr@10": 0.07792207792207792,
+    "ndcg@10": 0.03927953614276574
+  },
+  "test": {
+    "5": {
+      "hr": 0.024390243902439025,
+      "ndcg": 0.013791826263066555,
+      "n_users": 82
+    },
+    "10": {
+      "hr": 0.04878048780487805,
+      "ndcg": 0.021164139715549684,
+      "n_users": 82
+    },
+    "20": {
+      "hr": 0.07317073170731707,
+      "ndcg": 0.027018523319023637,
+      "n_users": 82
+    }
+  },
+  "stratified_test": {
+    "cold(0)": {
+      "n_items": 58,
+      "hr@10": 0.06896551724137931,
+      "ndcg@10": 0.02992171421647072
+    },
+    "low(1-2)": {
+      "n_items": 11,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "mid(3-10)": {
+      "n_items": 13,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "head(>10)": {
+      "n_items": 0,
+      "hr@10": null,
+      "ndcg@10": null
+    }
+  },
+  "summary": {
+    "hr@10": 0.04878048780487805,
+    "ndcg@10": 0.021164139715549684,
+    "hr@5": 0.024390243902439025,
+    "ndcg@5": 0.013791826263066555,
+    "hr@20": 0.07317073170731707,
+    "ndcg@20": 0.027018523319023637,
+    "cold_hr@10": 0.06896551724137931,
+    "cold_ndcg@10": 0.02992171421647072,
+    "cold_n_users": 58,
+    "n_eval_users": 82,
+    "cold_items_degree0": 104
+  },
+  "wall_time_s": 0.3,
+  "initialized_from": "mmgcf/best_model.pt",
+  "note": "Kênh cold-start thuần inference-time: dùng lại checkpoint mmgcf, không train lại. item lạnh = degree 0 trong train; score = cos(u,i) [chuẩn hoá] + gamma*cos(profile_u, content_i) trên cột item lạnh, gamma=0.5, cos_eval=True."
+}

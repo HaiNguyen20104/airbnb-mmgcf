@@ -1,0 +1,18 @@
+
+=== microlens_lightgcn ===
+dataset=microlens users=98,126 items=17,005 train=484,553 val=93,480 test=98,126
+modalities=('text', 'image', 'video') fusion=mean lambda_c=0.0 coldcc=False
+[TRAIN] microlens_lightgcn: edges=484,553 | device=cuda | epochs=25 | dim=64 | layers=2 | fusion=mean | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.0 | cold_aug=False
+  [epoch    5] loss=0.2299 | val HR@10=0.0265 | val NDCG@10=0.0127 | 12.5s
+
+=== microlens_lightgcn ===
+dataset=microlens users=98,126 items=17,005 train=484,553 val=93,480 test=98,126
+modalities=('text', 'image', 'video') fusion=mean lambda_c=0.0 coldcc=False
+[TRAIN] microlens_lightgcn: edges=484,553 | device=cuda | epochs=50 | dim=64 | layers=2 | fusion=mean | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.0 | cold_aug=False
+  [epoch   10] loss=0.1596 | val HR@10=0.0298 | val NDCG@10=0.0145 | 13.3s
+  [epoch   20] loss=0.0969 | val HR@10=0.035 | val NDCG@10=0.0169 | 12.4s
+  [epoch   30] loss=0.0634 | val HR@10=0.0381 | val NDCG@10=0.0186 | 12.6s
+  [epoch   40] loss=0.0442 | val HR@10=0.0408 | val NDCG@10=0.0198 | 12.5s
+  [epoch   50] loss=0.0328 | val HR@10=0.0427 | val NDCG@10=0.0209 | 12.5s
+[TRAIN] microlens_lightgcn: best epoch=50 (val NDCG@10=0.0209)
+[RESULT] microlens_lightgcn: HR@10=0.0230 NDCG@10=0.0109 | cold HR@10=0.0 (n=6321) | 649s
