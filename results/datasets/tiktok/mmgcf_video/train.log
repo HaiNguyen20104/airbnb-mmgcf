@@ -1,0 +1,15 @@
+
+=== tiktok_mmgcf_video ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('video',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_video: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6600 | val HR@10=0.0 | val NDCG@10=0.0 | 0.2s
+  [epoch   20] loss=0.3739 | val HR@10=0.026 | val NDCG@10=0.009 | 1.2s
+  [epoch   30] loss=0.2193 | val HR@10=0.026 | val NDCG@10=0.0173 | 0.7s
+  [epoch   40] loss=0.1400 | val HR@10=0.026 | val NDCG@10=0.0111 | 0.2s
+  [epoch   50] loss=0.1080 | val HR@10=0.026 | val NDCG@10=0.0095 | 0.3s
+  [epoch   60] loss=0.0874 | val HR@10=0.013 | val NDCG@10=0.0056 | 0.2s
+  [epoch   70] loss=0.0760 | val HR@10=0.026 | val NDCG@10=0.0102 | 0.1s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_mmgcf_video: best epoch=30 (val NDCG@10=0.0173)
+[RESULT] tiktok_mmgcf_video: HR@10=0.0000 NDCG@10=0.0000 | cold HR@10=0.0 (n=58) | 51s

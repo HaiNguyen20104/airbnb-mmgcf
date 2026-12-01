@@ -1,0 +1,137 @@
+{
+  "name": "microlens_lightgcn",
+  "dataset": "microlens",
+  "run": "lightgcn",
+  "config": {
+    "seed": 42,
+    "device": "auto",
+    "run_name": "microlens_lightgcn",
+    "embedding_dim": 64,
+    "n_layers": 2,
+    "multimodal": false,
+    "modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "freeze_mm": false,
+    "fusion_modalities": "mean",
+    "weighting": "alpha",
+    "id_weight": 0.25,
+    "use_demand": false,
+    "beta_demand": 0.5,
+    "lambda_contrast": 0.0,
+    "temperature": 0.2,
+    "cold_aug": false,
+    "cold_deg_threshold": 2,
+    "cold_k": 5,
+    "cold_cos_threshold": 0.5,
+    "cold_content_channel": false,
+    "cold_gamma": 0.5,
+    "cold_channel_fusion": "add",
+    "cold_content_fallback": false,
+    "cold_cos_eval": false,
+    "epochs": 50,
+    "learning_rate": 0.001,
+    "batch_size": 2048,
+    "lambda_reg": 0.0001,
+    "eval_every": 10,
+    "patience_evals": 3,
+    "top_k": [
+      5,
+      10,
+      20
+    ],
+    "review_decay": 0.9,
+    "review_cap": 30,
+    "review_chunk": 100000,
+    "limit_reviews": 0,
+    "audio_k_nearest": 3,
+    "freesound_token": "",
+    "results_subdir": ""
+  },
+  "dataset_meta": {
+    "name": "microlens",
+    "source": "MicroLens-100k (westlake-repl/MicroLens) — official extracted features",
+    "notes": "Official extracted features cover text (BGE-M3 1024-d), cover image (CLIP-RN50 1024-d) and video (VideoMAE 768-d). Audio features are NOT distributed in the official extracted-features archive; raw audio is embedded in the 100k videos (too large to download/encode here). Cold-start: a random 5% of items are removed from train+val (kept in test).",
+    "num_users": 98126,
+    "num_items": 17005,
+    "num_train": 484553,
+    "num_val": 93480,
+    "num_test": 98126,
+    "modalities": {
+      "text": 1024,
+      "image": 1024,
+      "video": 768
+    },
+    "has_review_profile": false,
+    "review_dim": null,
+    "split": "leave-one-out (last=test, second-last=val)",
+    "cold_items_degree0": 764,
+    "cold_info": {
+      "train": 24363,
+      "val": 4646,
+      "cold_items": 987
+    },
+    "id_offset": 1,
+    "cold_frac": 0.05
+  },
+  "best_epoch": 50,
+  "val": {
+    "hr@10": 0.042672229353872486,
+    "ndcg@10": 0.020906056189184015
+  },
+  "test": {
+    "5": {
+      "hr": 0.012392230397651999,
+      "ndcg": 0.007533853972015133,
+      "n_users": 98126
+    },
+    "10": {
+      "hr": 0.02302142143774331,
+      "ndcg": 0.010914855292989502,
+      "n_users": 98126
+    },
+    "20": {
+      "hr": 0.041090027108003996,
+      "ndcg": 0.015471441707840919,
+      "n_users": 98126
+    }
+  },
+  "stratified_test": {
+    "cold(0)": {
+      "n_items": 6321,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "low(1-2)": {
+      "n_items": 4296,
+      "hr@10": 0.0,
+      "ndcg@10": 0.0
+    },
+    "mid(3-10)": {
+      "n_items": 17750,
+      "hr@10": 0.0007323943661971831,
+      "ndcg@10": 0.0002774975437205285
+    },
+    "head(>10)": {
+      "n_items": 69759,
+      "hr@10": 0.03219656245072321,
+      "ndcg@10": 0.01528269425034523
+    }
+  },
+  "summary": {
+    "hr@10": 0.02302142143774331,
+    "ndcg@10": 0.010914855292989502,
+    "hr@5": 0.012392230397651999,
+    "ndcg@5": 0.007533853972015133,
+    "hr@20": 0.041090027108003996,
+    "ndcg@20": 0.015471441707840919,
+    "cold_hr@10": 0.0,
+    "cold_ndcg@10": 0.0,
+    "cold_n_users": 6321,
+    "n_eval_users": 98126,
+    "cold_items_degree0": 764
+  },
+  "wall_time_s": 648.5
+}

@@ -9,6 +9,15 @@
 > cáo). Các phần cần chạy thêm (t-SNE, đo latency) được **ghi rõ là chưa thực
 > hiện**, tuyệt không dùng số liệu ước lượng.
 
+> **Mở rộng đa dataset:** báo cáo riêng cho **MicroLens-100k, TikTok (MMGCN toy
+> sample) và Amazon Video Games** — cùng 7 bước pipeline, cùng thuật toán MMGCF,
+> 3 chỉ số HR@10 / NDCG@10 / cold HR@10 — nằm tại
+> [`REPORT_MULTIDATASET.md`](REPORT_MULTIDATASET.md).
+>
+> **Phần D — cải tiến có kiểm chứng 5 seed + ablation từng hướng** (ID dropout,
+> β thích ứng, modality dropout, kNN nội dung, InfoNCE âm cứng, đặc trưng cấu
+> trúc) nằm tại [`REPORT_PARTD.md`](REPORT_PARTD.md).
+
 ---
 
 ## 1. Hiệu năng tổng thể & kiểm định thống kê (Student's t-test)

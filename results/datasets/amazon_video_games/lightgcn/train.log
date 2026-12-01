@@ -1,0 +1,12 @@
+
+=== amazon_video_games_lightgcn ===
+dataset=amazon_video_games users=23,971 items=10,352 train=170,564 val=22,490 test=23,971
+modalities=('text', 'image') fusion=mean lambda_c=0.0 coldcc=False
+[TRAIN] amazon_video_games_lightgcn: edges=170,564 | device=cuda | epochs=50 | dim=64 | layers=2 | fusion=mean | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.0 | cold_aug=False
+  [epoch   10] loss=0.2049 | val HR@10=0.0606 | val NDCG@10=0.0301 | 1.5s
+  [epoch   20] loss=0.1476 | val HR@10=0.0659 | val NDCG@10=0.0329 | 1.5s
+  [epoch   30] loss=0.1178 | val HR@10=0.0706 | val NDCG@10=0.0352 | 1.5s
+  [epoch   40] loss=0.0969 | val HR@10=0.0738 | val NDCG@10=0.037 | 1.5s
+  [epoch   50] loss=0.0801 | val HR@10=0.0779 | val NDCG@10=0.0393 | 1.5s
+[TRAIN] amazon_video_games_lightgcn: best epoch=50 (val NDCG@10=0.0393)
+[RESULT] amazon_video_games_lightgcn: HR@10=0.0505 NDCG@10=0.0249 | cold HR@10=0.0 (n=1676) | 77s

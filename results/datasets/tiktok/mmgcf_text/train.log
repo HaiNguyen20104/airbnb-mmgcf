@@ -1,0 +1,18 @@
+
+=== tiktok_mmgcf_text ===
+dataset=tiktok users=82 items=1,481 train=1,703 val=77 test=82
+modalities=('text',) fusion=attention lambda_c=0.01 coldcc=False
+[TRAIN] tiktok_mmgcf_text: edges=1,703 | device=cuda | epochs=120 | dim=64 | layers=2 | fusion=attention | weighting=alpha | freeze_mm=False | demand=False | lambda_c=0.01 | cold_aug=False
+  [epoch   10] loss=0.6755 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.1s
+  [epoch   20] loss=0.4469 | val HR@10=0.013 | val NDCG@10=0.0043 | 0.1s
+  [epoch   30] loss=0.2543 | val HR@10=0.0 | val NDCG@10=0.0 | 0.1s
+  [epoch   40] loss=0.1639 | val HR@10=0.013 | val NDCG@10=0.0065 | 0.1s
+  [epoch   50] loss=0.1206 | val HR@10=0.039 | val NDCG@10=0.0146 | 0.1s
+  [epoch   60] loss=0.0944 | val HR@10=0.0519 | val NDCG@10=0.0188 | 0.1s
+  [epoch   70] loss=0.0801 | val HR@10=0.0519 | val NDCG@10=0.0187 | 0.1s
+  [epoch   80] loss=0.0729 | val HR@10=0.039 | val NDCG@10=0.015 | 0.1s
+  [epoch   90] loss=0.0678 | val HR@10=0.039 | val NDCG@10=0.015 | 0.1s
+  [epoch  100] loss=0.0642 | val HR@10=0.039 | val NDCG@10=0.0149 | 0.1s
+  [EARLY STOP] Không cải thiện sau 4 lần đánh giá.
+[TRAIN] tiktok_mmgcf_text: best epoch=60 (val NDCG@10=0.0188)
+[RESULT] tiktok_mmgcf_text: HR@10=0.0122 NDCG@10=0.0061 | cold HR@10=0.0 (n=58) | 14s
