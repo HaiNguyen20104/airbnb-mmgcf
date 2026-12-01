@@ -36,8 +36,40 @@ from model.fusion import OriginalFusion, AttentionFusion, DemandGate
 from model.contrastive import info_nce_loss
 
 
-HOST_MODALITY_ORDER = ["text", "image", "audio", "video"]
+HOST_MODALITY_ORDER = ["text", "image", "audio", "video", "struct"]
 FEATURE_DIM = 512  # giữ làm mặc định tương thích ngược; dim thực tế lấy từ file
+
+
+def _clean_feature_matrix(name: str, arr: np.ndarray, eps: float = 1e-6):
+    """Phần D: khử chiều gần như không đổi và báo mức trùng lặp hàng.
+
+    - Chiều có std < eps bị zero hoá (không mang thông tin, chỉ thêm nhiễu).
+    - Đếm số hàng trùng lặp (sau làm tròn 5 chữ số) để báo cáo trung thực.
+    Trả về (arr_đã_làm_sạch, stats dict).
+    """
+    arr = np.asarray(arr, dtype=np.float32).copy()
+    std = arr.std(axis=0)
+    dead = std < eps
+    n_dead = int(dead.sum())
+    if n_dead:
+        arr[:, dead] = 0.0
+    # trùng lặp hàng chỉ để báo cáo (không xoá item — sẽ mất tương tác hợp lệ)
+    n = arr.shape[0]
+    if n * arr.shape[1] <= 80_000_000:
+        uniq = np.unique(np.round(arr, 5), axis=0).shape[0]
+    else:
+        step = max(1, n // 20_000)
+        uniq = np.unique(np.round(arr[::step], 5), axis=0).shape[0]
+        uniq = int(round(uniq * n / len(arr[::step])))
+    stats = {
+        "modality": name,
+        "rows": int(n),
+        "dim": int(arr.shape[1]),
+        "dead_dims": n_dead,
+        "unique_rows": int(uniq),
+        "unique_ratio": round(float(uniq) / max(n, 1), 4),
+    }
+    return arr, stats
 
 
 def load_modality_features(cfg: Config, num_items: int, features_dir=None):
@@ -61,6 +93,7 @@ def load_modality_features(cfg: Config, num_items: int, features_dir=None):
         "image": base / "image_features.npy",
         "audio": base / "audio_features.npy",
         "video": base / "video_features.npy",
+        "struct": base / "structural_features.npy",
     }
 
     feats = {}
@@ -76,6 +109,11 @@ def load_modality_features(cfg: Config, num_items: int, features_dir=None):
             )
         if not np.isfinite(arr).all():
             raise ValueError(f"{name} features chứa NaN/Inf.")
+        if getattr(cfg, "feature_clean", True):
+            arr, stats = _clean_feature_matrix(name, arr)
+            print(f"[MMGCF] Clean '{name}': dead_dims={stats['dead_dims']}, "
+                  f"unique_rows={stats['unique_rows']}/{stats['rows']} "
+                  f"({stats['unique_ratio']:.1%})")
         feats[name] = torch.from_numpy(arr.astype(np.float32))
         print(f"[MMGCF] Nạp modality '{name}': {tuple(arr.shape)}")
 
@@ -121,11 +159,23 @@ class MMGCF(nn.Module):
             host_feats = {}
 
         self.backbone = LightGCNBackbone(
-            num_users + num_items, num_users, cfg.embedding_dim, cfg.n_layers, norm_adj
+            num_users + num_items, num_users, cfg.embedding_dim, cfg.n_layers, norm_adj,
+            id_dropout=getattr(cfg, "id_dropout", 0.0),
         )
 
         self.host_names = list(host_feats.keys())
         self.improved = cfg.fusion_modalities == "attention"
+
+        # Phần D: độ phổ biến của item (cho beta thích ứng) — buffer, không train.
+        if item_degrees is not None:
+            deg = torch.as_tensor(np.asarray(item_degrees), dtype=torch.float32)
+            self.register_buffer("item_deg", deg, persistent=False)
+            warm = deg > 0
+            med = torch.log1p(deg[warm]).median() if bool(warm.any()) else torch.tensor(0.0)
+            self.register_buffer("log_deg_median", med.float(), persistent=False)
+        else:
+            self.item_deg = None
+            self.log_deg_median = None
 
         # Chế độ tái tạo TRUNG THỰC bản gốc (branch feat/mmgcf của dự án):
         # weighting="original" -> công thức late-fusion hằng số
@@ -259,6 +309,16 @@ class MMGCF(nn.Module):
         else:
             mm_list = [proj(getattr(self, f"feat_{name}")) for proj, name in zip(self.host_proj, self.host_names)]
 
+        # Phần D: modality dropout khi train — buộc mô hình không phụ thuộc
+        # vào một modality duy nhất; giữ nguyên số slot để attention ổn định.
+        p_drop = float(getattr(self.cfg, "modality_dropout", 0.0) or 0.0)
+        if self.training and p_drop > 0 and mm_list:
+            keep = [torch.rand((), device=mm_list[0].device) >= p_drop for _ in mm_list]
+            if not any(bool(k) for k in keep):
+                keep[torch.randint(len(keep), (1,), device=mm_list[0].device).item()] = True
+            mm_list = [emb if bool(k) else torch.zeros_like(emb)
+                       for emb, k in zip(mm_list, keep)]
+
         content_view = torch.stack(mm_list, dim=0).mean(dim=0)
 
         if self.use_demand:
@@ -272,6 +332,23 @@ class MMGCF(nn.Module):
         final_item, e_mm_fused = self.fusion(id_item_emb, mm_list)
         if e_mm_fused is not None:
             content_view = e_mm_fused
+
+        # Phần D: biểu diễn lai THÍCH ỨNG theo độ phổ biến (thay rẽ nhánh cứng).
+        # beta_i tăng theo log-degree: item nóng dùng ID, item lạnh dùng nội dung.
+        if (getattr(self.cfg, "adaptive_beta", False)
+                and getattr(self, "item_deg", None) is not None):
+            logd = torch.log1p(self.item_deg)
+            tau = max(float(getattr(self.cfg, "beta_tau", 0.35)), 1e-6)
+            z = (logd - self.log_deg_median) / tau
+            bmin = float(getattr(self.cfg, "beta_min", 0.05))
+            bmax = float(getattr(self.cfg, "beta_max", 0.95))
+            beta = bmin + (bmax - bmin) * torch.sigmoid(z)
+            id_n = F.normalize(id_item_emb, dim=-1)
+            c_n = F.normalize(content_view, dim=-1)
+            final_item = F.normalize(
+                beta.unsqueeze(-1) * id_n + (1.0 - beta.unsqueeze(-1)) * c_n,
+                dim=-1,
+            )
 
         # P1 (tuỳ chọn): item lạnh dùng content thuần, hiệu chuẩn về độ lớn
         # trung bình của warm final (đưa kênh chấm dot về cùng thang —
@@ -358,7 +435,8 @@ class MMGCF(nn.Module):
             return None
         items = torch.unique(batch_items)
         return info_nce_loss(
-            graph_view[items], content_view[items], self.cfg.temperature
+            graph_view[items], content_view[items], self.cfg.temperature,
+            hard_negatives=int(getattr(self.cfg, "hard_negatives", 0) or 0),
         )
 
     # ------------------------------------------------------------------

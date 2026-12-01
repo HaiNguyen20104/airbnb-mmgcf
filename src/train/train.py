@@ -26,6 +26,7 @@ import numpy as np
 import torch
 
 from evaluation.evaluator import evaluate_ranking
+from model.contrastive import simgcl_loss
 
 
 def set_seed(seed):
@@ -128,6 +129,17 @@ def train_model(cfg, model, train_edges, eval_data, log_fn=print):
             c_loss = model.contrastive_loss(graph_view, content_view, items)
             if c_loss is not None:
                 loss = loss + cfg.lambda_contrast * c_loss
+
+            # Phần D: SimGCL — InfoNCE giữa hai view nhiễu của đồ thị.
+            eps = float(getattr(cfg, "simgcl_noise", 0.0) or 0.0)
+            if eps > 0:
+                v1, v2 = model.backbone.propagate_noisy(eps)
+                s_loss = simgcl_loss(
+                    v1, v2, users, items, model.num_users,
+                    cfg.temperature,
+                    hard_negatives=int(getattr(cfg, "hard_negatives", 0) or 0),
+                )
+                loss = loss + float(getattr(cfg, "simgcl_loss_weight", 0.5)) * s_loss
 
             loss.backward()
             optimizer.step()

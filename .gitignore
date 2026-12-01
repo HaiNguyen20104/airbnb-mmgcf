@@ -77,6 +77,8 @@ data/processed/bangkok/features/review_embeddings.f16.npy
 # ------------------------------------------------------------------
 results/runs/**/best_model.pt
 results/**/best_model.pt
+# Log thô từng lệnh của driver Phần D (rất dài); giữ driver.log tóm tắt
+results/partd/runs.log
 results_legacy_3layers/
 
 # ------------------------------------------------------------------

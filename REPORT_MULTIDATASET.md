@@ -4,6 +4,11 @@ Tài liệu này bổ sung cho `REPORT.md` (báo cáo Bangkok gốc). Mục tiê
 7 bước pipeline MMGCF** trên các bộ dữ liệu mới, **không thay thuật toán**, và chỉ
 đánh giá bằng **3 chỉ số có ý nghĩa**:
 
+> **Phần D (cải tiến có kiểm chứng 5 seed, ablation từng hướng) nằm ở
+> [`REPORT_PARTD.md`](REPORT_PARTD.md).** Các số liệu trong file hiện tại là
+> baseline 1 seed của phần mở rộng đa dataset; phần D mới là so sánh công bằng
+> nhiều seed và các cải tiến.
+
 - **HR@10** — tỉ lệ user có item đúng nằm trong top-10.
 - **NDCG@10** — chất lượng thứ hạng của item đúng trong top-10.
 - **Cold HR@10** — HR@10 riêng trên các test row mà item **không có cạnh nào

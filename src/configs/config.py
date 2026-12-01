@@ -109,6 +109,22 @@ class Config:
     cold_content_fallback: bool = False   # item lạnh dùng content thuần trong final_item (mang cơ chế gốc vào mode attention)
     cold_cos_eval: bool = False           # chấm điểm theo cos (chuẩn hoá user/item) khi có kênh nội dung — cân bằng thang với kênh cos
 
+    # --- Part D: cải tiến có kiểm chứng (mặc định TẮT, bật bằng ablation) ---
+    id_dropout: float = 0.0               # dropout trên embedding ID gốc khi train
+    modality_dropout: float = 0.0         # xác suất bỏ 1 modality khi train (robustness)
+    adaptive_beta: bool = False           # beta theo độ phổ biến thay cho rẽ nhánh cứng
+    beta_min: float = 0.05                # id-weight cho item rất lạnh
+    beta_max: float = 0.95                # id-weight cho item rất nóng
+    beta_tau: float = 0.35                # độ dốc chuyển tiếp theo log-degree
+    knn_graph: bool = False               # thêm cạnh item-item nội dung vào đồ thị
+    knn_k: int = 5
+    knn_alpha: float = 0.1                # trọng số cạnh nội dung sau chuẩn hoá
+    hard_negatives: int = 0               # số âm cứng mỗi cặp cho InfoNCE (0 = tắt)
+    simgcl_noise: float = 0.0             # eps nhiễu cho SimGCL (0 = tắt)
+    simgcl_loss_weight: float = 0.5       # trọng số InfoNCE của SimGCL
+    structural_features: bool = False     # dùng đặc trưng cấu trúc (giá/vị trí/loại phòng...)
+    feature_clean: bool = True            # zero chiều gần như không đổi + báo trùng lặp
+
     # --- Training ---
     # (siêu tham số khớp protocol bản gốc feat/mmgcf: 150 epochs, patience 12,
     #  l2 1e-4, lr 1e-3, batch 1024, negatives 1, eval mỗi epoch trên Val NDCG@10)
